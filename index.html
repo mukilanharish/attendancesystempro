@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AttendPro - a complete student attendance tracking and management platform built with HTML, CSS and JavaScript.">
+  <meta name="theme-color" content="#10B981">
+  <title>AttendPro - Student Attendance System</title>
+
+  <!-- Icons, font, stylesheet -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =====================  LOGIN / REGISTER  ===================== -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">📋 AttendPro</div>
+      <p class="auth-sub">Student Attendance Management System</p>
+
+      <div class="tabs auth-tabs" role="tablist">
+        <button class="tab active" type="button" data-auth="login" role="tab">Login</button>
+        <button class="tab" type="button" data-auth="register" role="tab">Register</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" placeholder="you@school.edu" autocomplete="username" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password" required>
+        <p id="loginError" class="form-error" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+        <div class="demo-box">
+          <p class="muted small">Demo accounts (click to fill):</p>
+          <button type="button" class="chip" data-demo="admin">👑 Admin</button>
+          <button type="button" class="chip" data-demo="teacher">🧑‍🏫 Teacher</button>
+        </div>
+      </form>
+
+      <form id="registerForm" class="hidden" novalidate>
+        <label for="regName">Full name</label>
+        <input id="regName" type="text" placeholder="Your name" autocomplete="name" required>
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" placeholder="you@school.edu" autocomplete="email" required>
+        <label for="regPassword">Password (min 6 characters)</label>
+        <input id="regPassword" type="password" placeholder="Create a password" autocomplete="new-password" required>
+        <label for="regRole">Role</label>
+        <select id="regRole">
+          <option value="Teacher">Teacher</option>
+          <option value="Admin">Admin</option>
+        </select>
+        <p id="regError" class="form-error" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-user-plus"></i> Create account</button>
+      </form>
+
+      <p class="muted small auth-note">Frontend-only demo: accounts are stored in your browser (localStorage). No data leaves your device.</p>
+    </div>
+  </div>
+
+  <!-- =====================  APPLICATION SHELL  ===================== -->
+  <div id="appShell" class="app hidden">
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand"><span class="brand-logo">📋</span><span class="brand-text">AttendPro</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#dashboard" data-page="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
+        <li><a href="#students" data-page="students"><i class="fa-solid fa-user-graduate"></i><span>Students</span></a></li>
+        <li><a href="#classes" data-page="classes"><i class="fa-solid fa-school"></i><span>Classes</span></a></li>
+        <li><a href="#attendance" data-page="attendance"><i class="fa-solid fa-clipboard-check"></i><span>Daily Attendance</span></a></li>
+        <li><a href="#reports" data-page="reports"><i class="fa-solid fa-table-list"></i><span>Attendance Report</span></a></li>
+        <li><a href="#history" data-page="history"><i class="fa-solid fa-clock-rotate-left"></i><span>Student History</span></a></li>
+        <li><a href="#analytics" data-page="analytics"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a></li>
+        <li><a href="#leaves" data-page="leaves"><i class="fa-solid fa-calendar-minus"></i><span>Leave Management</span></a></li>
+        <li><a href="#notifications" data-page="notifications"><i class="fa-solid fa-bell"></i><span>Notifications</span></a></li>
+        <li><a href="#exports" data-page="exports"><i class="fa-solid fa-file-export"></i><span>Export Center</span></a></li>
+      </ul>
+      <div class="sidebar-foot">
+        <button class="btn btn-ghost btn-block" id="resetBtn" type="button"><i class="fa-solid fa-rotate-left"></i><span>Reset demo data</span></button>
+      </div>
+    </aside>
+    <div class="backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main">
+      <!-- Top navigation bar -->
+      <header class="top-bar">
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        <h1 id="pageTitle">Dashboard</h1>
+
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="globalSearch" type="search" placeholder="Search student…" autocomplete="off" aria-label="Search students">
+          <div id="searchResults" class="search-results hidden"></div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+          <a class="icon-btn bell" href="#notifications" aria-label="Notifications"><i class="fa-solid fa-bell"></i><span id="bellBadge" class="badge-dot hidden">0</span></a>
+          <div class="user-chip">
+            <span class="avatar" id="userAvatar">A</span>
+            <span class="user-meta"><strong id="userName">User</strong><small id="userRole">Role</small></span>
+          </div>
+          <button class="icon-btn" id="logoutBtn" type="button" aria-label="Log out" title="Log out"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ===== Dashboard ===== -->
+        <section id="dashboard" class="page">
+          <div class="page-head">
+            <div><h2>Dashboard</h2><p class="muted" id="dashDate"></p></div>
+            <a class="btn btn-primary" href="#attendance"><i class="fa-solid fa-clipboard-check"></i> Mark Attendance</a>
+          </div>
+          <div id="dashBanner"></div>
+          <div class="stat-grid" id="dashStats"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h3>Class-wise Attendance</h3><span class="muted small" id="dashClassDate"></span></div>
+              <div class="chart-box"><canvas id="chartDashClass"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Last 7 Days Trend</h3><span class="muted small">Attendance %</span></div>
+              <div class="chart-box"><canvas id="chartDashTrend"></canvas></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h3>⚠️ Absenteeism Alerts</h3><span class="muted small">Below 75% (last 30 days)</span></div>
+              <div id="dashAlerts"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Pending Leave Requests</h3><a class="link small" href="#leaves">View all</a></div>
+              <div id="dashLeaves"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Student Management ===== -->
+        <section id="students" class="page">
+          <div class="page-head">
+            <div><h2>Student Management</h2><p class="muted" id="studentCount"></p></div>
+            <button class="btn btn-primary" id="addStudentBtn" type="button"><i class="fa-solid fa-user-plus"></i> Add Student</button>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i><input id="studentSearch" type="search" placeholder="Search name, roll no or parent…"></div>
+              <select id="studentClass" aria-label="Filter by class"></select>
+              <select id="studentSection" aria-label="Filter by section"></select>
+              <button class="btn btn-outline" id="studentCsv" type="button"><i class="fa-solid fa-file-csv"></i> CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Roll</th><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Attendance</th><th class="right">Actions</th></tr></thead>
+                <tbody id="studentRows"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="studentPager"></div>
+          </div>
+        </section>
+
+        <!-- ===== Class Management ===== -->
+        <section id="classes" class="page">
+          <div class="page-head">
+            <div><h2>Class Management</h2><p class="muted">Classes 1–10, sections A, B, C – create, assign students and manage teachers.</p></div>
+            <button class="btn btn-primary admin-only" id="addClassBtn" type="button"><i class="fa-solid fa-plus"></i> Create Class</button>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <select id="classFilter" aria-label="Filter classes"></select>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Class</th><th>Section</th><th>Class Teacher</th><th>Strength</th><th>Today</th><th class="right">Actions</th></tr></thead>
+                <tbody id="classRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Daily Attendance ===== -->
+        <section id="attendance" class="page">
+          <div class="page-head">
+            <div><h2>Daily Attendance</h2><p class="muted">Mark Present / Absent / Late / Leave / Holiday for a whole class.</p></div>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <div class="field-inline"><label for="attDate">Date</label><input type="date" id="attDate"></div>
+              <div class="field-inline"><label for="attClass">Class</label><select id="attClass"></select></div>
+              <div class="spacer"></div>
+              <button class="btn btn-outline" type="button" data-markall="Present">✅ All Present</button>
+              <button class="btn btn-outline" type="button" data-markall="Absent">❌ All Absent</button>
+              <button class="btn btn-outline" type="button" data-markall="Holiday">🎯 Holiday</button>
+            </div>
+            <p id="attInfo" class="notice hidden"></p>
+            <div id="attSummary" class="chip-row"></div>
+            <div class="bulk-bar" id="attBulk">
+              <label class="check"><input type="checkbox" id="attSelectAll"> Select all</label>
+              <span class="muted small">Bulk mark selected as</span>
+              <select id="attBulkStatus"></select>
+              <button class="btn btn-outline btn-sm" id="attApplySel" type="button">Apply</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table att-table">
+                <thead><tr><th></th><th>Roll</th><th>Student</th><th>Status</th><th>Remarks</th></tr></thead>
+                <tbody id="attRows"></tbody>
+              </table>
+            </div>
+            <p id="attEmpty" class="empty hidden">No students in this class yet. Add students from the Students page.</p>
+            <div class="form-actions">
+              <label class="check"><input type="checkbox" id="attNotify" checked> Notify parents of absent students (simulated)</label>
+              <button class="btn btn-primary" id="attSave" type="button"><i class="fa-solid fa-floppy-disk"></i> Save Attendance</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Attendance Report ===== -->
+        <section id="reports" class="page">
+          <div class="page-head">
+            <div><h2>Attendance Report</h2><p class="muted" id="repRange"></p></div>
+            <div class="btn-row">
+              <button class="btn btn-outline" id="repCsv" type="button"><i class="fa-solid fa-file-csv"></i> CSV</button>
+              <button class="btn btn-outline" id="repPdf" type="button"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+              <button class="btn btn-outline" id="repPrint" type="button"><i class="fa-solid fa-print"></i> Print</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="filters">
+              <div class="field"><label for="repPeriod">Period</label>
+                <select id="repPeriod">
+                  <option value="daily">Daily</option><option value="weekly">Weekly</option>
+                  <option value="monthly" selected>Monthly</option><option value="custom">Custom range</option>
+                </select></div>
+              <div class="field" data-for="daily weekly"><label for="repDate">Date</label><input type="date" id="repDate"></div>
+              <div class="field" data-for="monthly"><label for="repMonth">Month</label><input type="month" id="repMonth"></div>
+              <div class="field" data-for="custom"><label for="repFrom">From</label><input type="date" id="repFrom"></div>
+              <div class="field" data-for="custom"><label for="repTo">To</label><input type="date" id="repTo"></div>
+              <div class="field"><label for="repClass">Class</label><select id="repClass"></select></div>
+              <div class="field"><label for="repStudent">Student</label><select id="repStudent"></select></div>
+              <div class="field"><label for="repStatus">Status</label><select id="repStatus"></select></div>
+              <div class="field"><label for="repView">View</label>
+                <select id="repView"><option value="summary">Summary per student</option><option value="detail">Detailed records</option></select></div>
+            </div>
+            <div id="repSummary" class="chip-row"></div>
+            <div class="table-wrap">
+              <table class="table"><thead id="repHead"></thead><tbody id="repRows"></tbody></table>
+            </div>
+            <div class="pager" id="repPager"></div>
+          </div>
+        </section>
+
+        <!-- ===== Student Attendance History ===== -->
+        <section id="history" class="page">
+          <div class="page-head">
+            <div><h2>Student Attendance History</h2><p class="muted">Individual attendance record with analytics.</p></div>
+          </div>
+          <div class="card">
+            <div class="filters">
+              <div class="field"><label for="hisClass">Class</label><select id="hisClass"></select></div>
+              <div class="field"><label for="hisStudent">Student</label><select id="hisStudent"></select></div>
+            </div>
+          </div>
+          <p id="hisEmpty" class="empty hidden">No student selected or no students available.</p>
+          <div id="hisBody">
+            <div class="card profile" id="hisProfile"></div>
+            <div class="stat-grid" id="hisStats"></div>
+            <div class="grid-2">
+              <div class="card"><div class="card-head"><h3>Status Split</h3></div><div class="chart-box"><canvas id="chartHisDonut"></canvas></div></div>
+              <div class="card"><div class="card-head"><h3>Monthly Attendance %</h3></div><div class="chart-box"><canvas id="chartHisMonthly"></canvas></div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head">
+                  <h3 id="hisCalTitle">Calendar</h3>
+                  <div class="btn-row"><button class="icon-btn sm" id="hisPrev" type="button" data-action="calNav" data-dir="-1" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button class="icon-btn sm" id="hisNext" type="button" data-action="calNav" data-dir="1" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button></div>
+                </div>
+                <div id="hisCal" class="calendar"></div>
+                <div class="legend" id="hisLegend"></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Leave History</h3></div>
+                <div id="hisLeaves"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>All Records</h3></div>
+              <div class="table-wrap">
+                <table class="table"><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="hisRows"></tbody></table>
+              </div>
+              <div class="pager" id="hisPager"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Analytics & Insights ===== -->
+        <section id="analytics" class="page">
+          <div class="page-head">
+            <div><h2>Analytics &amp; Insights</h2><p class="muted">Weekly, monthly and yearly attendance trends.</p></div>
+            <div class="btn-row">
+              <select id="anPeriod" aria-label="Period">
+                <option value="7">Weekly (7 days)</option><option value="30" selected>Monthly (30 days)</option><option value="365">Yearly (12 months)</option>
+              </select>
+              <select id="anClass" aria-label="Class"></select>
+            </div>
+          </div>
+          <div class="stat-grid" id="anKpis"></div>
+          <div class="grid-2">
+            <div class="card"><div class="card-head"><h3>Attendance Trend</h3></div><div class="chart-box"><canvas id="chartAnTrend"></canvas></div></div>
+            <div class="card"><div class="card-head"><h3>Status Distribution</h3></div><div class="chart-box"><canvas id="chartAnStatus"></canvas></div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-head"><h3>Class Comparison</h3></div><div class="chart-box"><canvas id="chartAnClass"></canvas></div></div>
+            <div class="card"><div class="card-head"><h3>Absence Rate by Weekday</h3></div><div class="chart-box"><canvas id="chartAnWeekday"></canvas></div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-head"><h3>💡 Insights</h3></div><ul class="insights" id="anInsights"></ul></div>
+            <div class="card"><div class="card-head"><h3>Students at Risk</h3></div><div id="anAbsentees"></div></div>
+          </div>
+        </section>
+
+        <!-- ===== Leave Management ===== -->
+        <section id="leaves" class="page">
+          <div class="page-head">
+            <div><h2>Leave Management</h2><p class="muted">Apply for leave, approve or reject requests and review history.</p></div>
+          </div>
+          <div class="tabs">
+            <button class="tab active" type="button" data-ltab="list">Leave Requests</button>
+            <button class="tab" type="button" data-ltab="apply">Apply for Leave</button>
+          </div>
+
+          <div id="leaveList" class="card">
+            <div class="toolbar">
+              <select id="lvFilter" aria-label="Filter by status">
+                <option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option>
+              </select>
+              <div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i><input id="lvSearch" type="search" placeholder="Search student or reason…"></div>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Student</th><th>Class</th><th>From</th><th>To</th><th>Days</th><th>Type / Reason</th><th>Status</th><th class="right">Actions</th></tr></thead>
+                <tbody id="leaveRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="leaveApply" class="card hidden">
+            <h3>New Leave Application</h3>
+            <form id="leaveForm" class="form-grid" novalidate>
+              <div class="field"><label for="lvClass">Class</label><select id="lvClass"></select></div>
+              <div class="field"><label for="lvStudent">Student</label><select id="lvStudent"></select></div>
+              <div class="field"><label for="lvFrom">From</label><input type="date" id="lvFrom"></div>
+              <div class="field"><label for="lvTo">To</label><input type="date" id="lvTo"></div>
+              <div class="field"><label for="lvType">Leave type</label>
+                <select id="lvType"><option>Sick</option><option>Medical</option><option>Family</option><option>Personal</option><option>Other</option></select></div>
+              <div class="field full"><label for="lvReason">Reason</label><textarea id="lvReason" rows="3" placeholder="Reason for leave (min 5 characters)"></textarea></div>
+              <p id="lvError" class="form-error full" role="alert"></p>
+              <div class="full"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit Application</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ===== Notifications ===== -->
+        <section id="notifications" class="page">
+          <div class="page-head">
+            <div><h2>Notifications</h2><p class="muted">Parent alerts <span class="tag">Simulated – no real messages are sent</span></p></div>
+            <div class="btn-row">
+              <button class="btn btn-outline" id="notifLow" type="button"><i class="fa-solid fa-triangle-exclamation"></i> Alert low-attendance parents</button>
+              <button class="btn btn-outline" id="notifReadAll" type="button"><i class="fa-solid fa-check-double"></i> Mark all read</button>
+              <button class="btn btn-outline admin-only" id="notifClear" type="button"><i class="fa-solid fa-trash"></i> Clear all</button>
+            </div>
+          </div>
+          <div class="grid-2 wide-left">
+            <div class="card">
+              <div class="toolbar">
+                <select id="notifFilter" aria-label="Filter notifications">
+                  <option value="">All</option><option value="unread">Unread</option><option value="absent">Absent alerts</option><option value="low">Low attendance</option><option value="leave">Leave updates</option><option value="custom">Custom</option>
+                </select>
+              </div>
+              <div id="notifRows" class="notif-list"></div>
+            </div>
+            <div class="card">
+              <h3>Send a message</h3>
+              <form id="notifForm" class="form-stack" novalidate>
+                <div class="field"><label for="ntAudience">Audience</label>
+                  <select id="ntAudience"><option value="class">Whole class</option><option value="student">Single student</option></select></div>
+                <div class="field"><label for="ntTarget">Recipient</label><select id="ntTarget"></select></div>
+                <div class="field"><label for="ntMessage">Message</label><textarea id="ntMessage" rows="4" placeholder="Write a message to the parents…"></textarea></div>
+                <p id="ntError" class="form-error" role="alert"></p>
+                <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send (simulated)</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Export Center (PDF / CSV) ===== -->
+        <section id="exports" class="page">
+          <div class="page-head">
+            <div><h2>Export Center</h2><p class="muted">Generate PDF or CSV reports.</p></div>
+          </div>
+          <div class="card">
+            <div class="filters">
+              <div class="field"><label for="exFrom">From</label><input type="date" id="exFrom"></div>
+              <div class="field"><label for="exTo">To</label><input type="date" id="exTo"></div>
+              <div class="field"><label for="exClass">Class</label><select id="exClass"></select></div>
+            </div>
+          </div>
+          <div class="export-grid" id="exportGrid"></div>
+        </section>
+
+      </main>
+      <footer class="foot">AttendPro · Student Attendance System · Data Alcott Systems internship task WD-SCH-003</footer>
+    </div>
+  </div>
+
+  <!-- Generic modal -->
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn sm" id="modalClose" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Libraries (CDN): charts + PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
